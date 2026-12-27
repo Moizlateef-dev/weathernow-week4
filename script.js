@@ -787,7 +787,7 @@ async function loadWeather(request) {
     controller.abort();
   }, 10000);
 
-  const label = request.type === "location" ? "your location" : request.city;
+  const label = request.type === "location" ? "your location" : (request.city || (request.place && request.place.name) || "your city");
   setLoading(true, label);
   // Old content gently fades while the new city loads.
   if (currentData) mainElement.classList.add("city-changing");
