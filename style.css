@@ -1,0 +1,1535 @@
+/* ==========================================================
+   WeatherNow — style.css
+   Simple CSS with variables, flexbox and gap.
+   Day theme is the default. Adding the class "night" to
+   <body> swaps the variable values for the night theme.
+   ========================================================== */
+
+/* ---------- Colour and spacing variables (day theme) ---------- */
+:root {
+  --bg: #e8f2fa;            /* page background */
+  --card-bg: #ffffff;       /* card background */
+  --text: #1c2b3a;          /* main text colour */
+  --text-soft: #5a6d7f;     /* softer text colour */
+  --accent: #2f7fc4;        /* buttons and highlights */
+  --accent-text: #ffffff;   /* text on accent buttons */
+  --border: #d3e2ee;        /* light borders */
+  --shadow: 0 8px 24px rgba(47, 127, 196, 0.12);
+  --radius: 16px;
+  --gap: 16px;
+}
+
+/* ---------- Night theme: same variables, darker values ---------- */
+body.night {
+  --bg: #0e1a2b;
+  --card-bg: #182a42;
+  --text: #eaf2fa;
+  --text-soft: #9db4c9;
+  --accent: #4aa3e0;
+  --accent-text: #0e1a2b;
+  --border: #2a415e;
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+/* ---------- City mood (Week 2) ----------
+   JavaScript puts mood-sunny, mood-cloudy or mood-rain on
+   <body>, and the whole page changes colour to match the
+   weather. Only background/accent variables change, so the
+   text stays readable in every mood, day and night. */
+
+/* Day moods */
+body.mood-sunny {           /* warm */
+  --bg: #fbf0da;
+  --accent: #9c5a00;
+  --border: #ecd9b8;
+  --shadow: 0 8px 24px rgba(196, 138, 47, 0.16);
+}
+body.mood-cloudy {          /* grey */
+  --bg: #e9edf1;
+  --accent: #54677a;
+  --border: #d3dbe2;
+  --shadow: 0 8px 24px rgba(84, 103, 122, 0.14);
+}
+body.mood-rain {            /* cool blue */
+  --bg: #ddeaf6;
+  --accent: #2563a8;
+  --border: #bfd6ea;
+  --shadow: 0 8px 24px rgba(37, 99, 168, 0.16);
+}
+body.mood-partly-cloudy {
+  --bg: #eef0df;
+  --accent: #7a6500;
+  --border: #ddd8bd;
+  --shadow: 0 8px 24px rgba(122, 101, 0, 0.14);
+}
+body.mood-fog {
+  --bg: #e3e7e4;
+  --accent: #52645d;
+  --border: #cbd5d0;
+  --shadow: 0 8px 24px rgba(82, 100, 93, 0.14);
+}
+body.mood-snow {
+  --bg: #edf4fb;
+  --accent: #356b9b;
+  --border: #cfdfef;
+  --shadow: 0 8px 24px rgba(53, 107, 155, 0.14);
+}
+body.mood-thunderstorm {
+  --bg: #dfe3ef;
+  --accent: #4d4f91;
+  --border: #c5c9df;
+  --shadow: 0 8px 24px rgba(77, 79, 145, 0.16);
+}
+body.mood-clear-night {
+  --bg: #dfe7f5;
+  --accent: #405a8a;
+  --border: #c3d0e5;
+  --shadow: 0 8px 24px rgba(64, 90, 138, 0.16);
+}
+
+/* Night moods: same idea, darker and softer */
+body.night.mood-sunny {
+  --bg: #241c10;
+  --card-bg: #2e2417;
+  --accent: #f0b45a;
+  --accent-text: #241c10;
+  --border: #4a3a22;
+}
+body.night.mood-cloudy {
+  --bg: #141a21;
+  --card-bg: #1e262f;
+  --accent: #9db4c9;
+  --accent-text: #141a21;
+  --border: #33404e;
+}
+body.night.mood-rain {
+  --bg: #0a1626;
+  --card-bg: #12253d;
+  --accent: #5aa9e6;
+  --accent-text: #08131f;
+  --border: #23405f;
+}
+body.night.mood-partly-cloudy {
+  --bg: #1c1d16;
+  --card-bg: #292a20;
+  --accent: #d8c56d;
+  --accent-text: #1c1d16;
+  --border: #45462f;
+}
+body.night.mood-fog {
+  --bg: #151c1a;
+  --card-bg: #202a27;
+  --accent: #a9c4ba;
+  --accent-text: #151c1a;
+  --border: #35463f;
+}
+body.night.mood-snow {
+  --bg: #101c2b;
+  --card-bg: #1a2b40;
+  --accent: #a8d2f2;
+  --accent-text: #101c2b;
+  --border: #2d4763;
+}
+body.night.mood-thunderstorm {
+  --bg: #141527;
+  --card-bg: #20223a;
+  --accent: #b8baff;
+  --accent-text: #141527;
+  --border: #383b63;
+}
+body.night.mood-clear-night {
+  --bg: #0b1324;
+  --card-bg: #16223a;
+  --accent: #b9cdf2;
+  --accent-text: #0b1324;
+  --border: #2a3d61;
+}
+
+/* ---------- Basic page setup ---------- */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  /* 0.6s fade when the city mood or theme changes */
+  transition: background 0.6s ease, color 0.6s ease;
+}
+
+main {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 16px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Visible focus ring so keyboard users can see where they are */
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- Header ---------- */
+.page-header {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 20px 16px 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap);
+}
+
+.page-header h1 {
+  margin: 0;
+  font-size: 1.75rem;
+}
+
+.toggles {
+  display: flex;
+  gap: 8px;
+}
+
+/* Shared button look */
+button {
+  font: inherit;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 8px 16px;
+  background: var(--card-bg);
+  color: var(--text);
+  transition: background 0.6s ease, color 0.6s ease, border-color 0.6s ease,
+    transform 0.2s ease;
+}
+
+button:hover {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+/* ---------- Button animations (subtle, CSS only) ---------- */
+
+/* Lift on hover, but only where hover really exists,
+   so touch screens never get a stuck lifted button. */
+@media (hover: hover) {
+  button:hover:not(:disabled) {
+    transform: translateY(-2px);
+  }
+
+  /* Retry icon spins once when hovered */
+  .retry-button:hover .retry-icon {
+    animation: icon-spin-once 0.5s ease;
+  }
+}
+
+/* Press down on click */
+button:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+/* Icons and labels inside buttons can move on their own */
+.btn-icon,
+.btn-label {
+  display: inline-block;
+}
+
+@keyframes icon-spin-once {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* Day/night icon rotates when the theme switches */
+.btn-icon.spin-once {
+  animation: icon-spin-once 0.45s ease;
+}
+
+/* °C/°F label flips in when the unit switches */
+.btn-label.flip {
+  animation: label-flip 0.35s ease;
+}
+
+@keyframes label-flip {
+  from { transform: rotateX(90deg); opacity: 0.2; }
+  to   { transform: rotateX(0deg); opacity: 1; }
+}
+
+/* Small spinner inside the Search button while loading */
+.btn-spinner {
+  display: none;
+  width: 13px;
+  height: 13px;
+  margin-left: 8px;
+  vertical-align: -2px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: btn-spin 0.7s linear infinite;
+}
+
+body.is-loading .btn-spinner {
+  display: inline-block;
+}
+
+@keyframes btn-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Location pin pulses only while finding the location */
+#location-button.is-locating .btn-icon {
+  animation: pin-pulse 0.8s ease-in-out infinite;
+}
+
+@keyframes pin-pulse {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.3); }
+}
+
+/* ---------- Search form ---------- */
+.search-form label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.search-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.search-row input {
+  flex: 1;
+  min-width: 0; /* lets the input shrink on small screens */
+  font: inherit;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card-bg);
+  color: var(--text);
+  transition: background 0.6s ease, color 0.6s ease, border-color 0.6s ease;
+}
+
+.search-row button[type="submit"] {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent);
+  font-weight: 600;
+  min-width: 112px; /* room for the spinner, so nothing jumps */
+}
+
+button:disabled {
+  cursor: wait;
+  opacity: 0.62;
+}
+
+button:disabled:hover {
+  background: var(--card-bg);
+  color: var(--text);
+}
+
+.search-row button[type="submit"]:disabled:hover {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.status-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  min-height: 2.5em;
+}
+
+.search-message {
+  flex: 1 1 220px;
+  min-height: 1.5em; /* keeps the layout steady when a message appears */
+  margin: 8px 0 0;
+  color: var(--text-soft);
+}
+
+.retry-button {
+  margin-top: 8px;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+  font-weight: 700;
+}
+
+.retry-button[hidden] {
+  display: none;
+}
+
+/* ---------- Current-weather card ---------- */
+.current-card {
+  position: relative; /* so the animated sky can sit inside it */
+  overflow: hidden;   /* keeps clouds and rain inside the rounded corners */
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+  padding: 32px 24px;
+  text-align: center;
+  transition: background 0.6s ease, border-color 0.6s ease;
+}
+
+/* Soft sky tint behind the card content, colour depends on condition */
+.current-card.sunny,
+.current-card.partly-cloudy { background: linear-gradient(180deg, #fff6dd, var(--card-bg) 75%); }
+.current-card.cloudy { background: linear-gradient(180deg, #e6edf3, var(--card-bg) 75%); }
+.current-card.rain,
+.current-card.thunderstorm { background: linear-gradient(180deg, #dbe7f2, var(--card-bg) 75%); }
+.current-card.fog { background: linear-gradient(180deg, #e8ece9, var(--card-bg) 78%); }
+.current-card.snow { background: linear-gradient(180deg, #f4f9ff, var(--card-bg) 78%); }
+.current-card.clear-night { background: linear-gradient(180deg, #dbe5f5, var(--card-bg) 78%); }
+
+body.night .current-card.sunny,
+body.night .current-card.partly-cloudy,
+body.night .current-card.clear-night { background: linear-gradient(180deg, #2b3350, var(--card-bg) 75%); }
+body.night .current-card.cloudy,
+body.night .current-card.fog { background: linear-gradient(180deg, #22344d, var(--card-bg) 75%); }
+body.night .current-card.rain,
+body.night .current-card.thunderstorm,
+body.night .current-card.snow { background: linear-gradient(180deg, #1c3049, var(--card-bg) 75%); }
+
+.current-details {
+  position: relative; /* keeps the text above the animated sky */
+}
+
+.current-city {
+  margin: 0;
+  font-size: 1.5rem;
+  overflow-wrap: anywhere; /* long typed names never break the card */
+}
+
+.current-country {
+  min-height: 1.5em;
+  margin: 2px 0 0;
+  color: var(--text-soft);
+  font-weight: 600;
+}
+
+.updated-at {
+  min-height: 1.5em;
+  margin: 10px 0 0;
+  color: var(--text-soft);
+  font-size: 0.9rem;
+}
+
+.current-main {
+  margin: 8px 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.current-icon {
+  font-size: 3rem;
+}
+
+.current-temp {
+  font-size: 4rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.current-condition {
+  margin: 4px 0 0;
+  font-size: 1.125rem;
+  color: var(--text-soft);
+}
+
+.current-meta {
+  margin: 16px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 24px;
+  color: var(--text-soft);
+}
+
+/* ==========================================================
+   Extra 3: light animations on the current card.
+   Only one set shows at a time, based on the condition
+   class (.sunny / .cloudy / .rain) on the card.
+   Sun and clouds are pure CSS; rain drops are created
+   by script.js and animated here.
+   ========================================================== */
+
+.sky {
+  position: absolute;
+  inset: 0;
+  pointer-events: none; /* animation never blocks clicks or text selection */
+}
+
+/* Hide the sun and clouds by default, then show the right set.
+   Rain is handled separately below (drops are made by script.js). */
+.sun, .cloud {
+  display: none;
+}
+
+/* --- Sunny: a soft glowing sun that gently pulses --- */
+.current-card.sunny .sun,
+.current-card.partly-cloudy .sun,
+.current-card.clear-night .sun {
+  display: block;
+  position: absolute;
+  top: 24px;
+  right: 32px;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffd94d 0%, #ffb52e 70%);
+  box-shadow: 0 0 40px 18px rgba(255, 193, 37, 0.45);
+  animation: sun-pulse 3s ease-in-out infinite;
+}
+
+@keyframes sun-pulse {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.08); }
+}
+
+/* At night, and for a clear night elsewhere, it becomes a calm moon */
+body.night .current-card.sunny .sun,
+body.night .current-card.partly-cloudy .sun,
+.current-card.clear-night .sun {
+  background: radial-gradient(circle, #f4f7fb 0%, #c9d6e8 70%);
+  box-shadow: 0 0 32px 12px rgba(201, 214, 232, 0.35);
+}
+
+/* --- Cloudy: three soft clouds drifting slowly --- */
+.current-card.cloudy .cloud,
+.current-card.partly-cloudy .cloud,
+.current-card.fog .cloud,
+.current-card.thunderstorm .cloud {
+  display: block;
+  position: absolute;
+  width: 110px;
+  height: 34px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  animation: cloud-drift 26s linear infinite;
+}
+
+/* Two bumps on top make each shape look like a cloud */
+.cloud::before,
+.cloud::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  background: inherit;
+}
+
+.cloud::before {
+  width: 48px;
+  height: 48px;
+  top: -24px;
+  left: 16px;
+}
+
+.cloud::after {
+  width: 36px;
+  height: 36px;
+  top: -16px;
+  right: 14px;
+}
+
+body.night .cloud {
+  background: rgba(157, 180, 201, 0.35);
+}
+
+/* Each cloud starts at a different place and speed */
+.cloud-1 { top: 36px; left: -130px; animation-duration: 30s; }
+.cloud-2 { top: 84px; left: -130px; animation-duration: 42s; animation-delay: -18s; transform: scale(0.75); }
+.cloud-3 { top: 18px; left: -130px; animation-duration: 36s; animation-delay: -9s; transform: scale(0.55); opacity: 0.8; }
+
+@keyframes cloud-drift {
+  from { translate: 0 0; }
+  to   { translate: calc(100vw + 260px) 0; }
+}
+
+/* --- Rain: script.js creates the drops inside .rain-layer.
+   The whole layer is rotated 10 degrees, so every drop
+   falls at the same slant, like real rain in a breeze.
+   The layer is bigger than the card so the rotated corners
+   never leave empty gaps; the card clips the overflow. --- */
+.rain-layer {
+  position: absolute;
+  left: -15%;
+  top: -25%;
+  width: 130%;
+  height: 150%;
+  transform: rotate(10deg); /* the slant for all the rain */
+  pointer-events: none;     /* rain never blocks clicks */
+  display: none;            /* only shown on rainy cities */
+}
+
+.current-card.rain .rain-layer,
+.current-card.thunderstorm .rain-layer {
+  display: block;
+}
+
+/* One drop: a thin rounded line, transparent at the top
+   fading to blue-grey at the bottom. script.js sets each
+   drop's position, size, speed and delay. */
+.drop {
+  position: absolute;
+  top: 0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(47, 102, 168, 0), rgba(47, 102, 168, 0.95));
+  animation: rain-fall linear infinite;
+  will-change: transform; /* transform-only animation stays smooth */
+}
+
+/* Night mode: lighter drops so they show on the dark card */
+body.night .drop {
+  background: linear-gradient(180deg, rgba(190, 215, 240, 0), rgba(190, 215, 240, 0.9));
+}
+
+/* Each drop starts above the card and ends below it.
+   Only transform moves, with linear timing. */
+@keyframes rain-fall {
+  from { transform: translateY(-40px); }
+  to   { transform: translateY(400px); }
+}
+
+/* --- Snow: script.js creates slow flakes in this layer --- */
+.snow-layer {
+  position: absolute;
+  inset: 0;
+  display: none;
+  pointer-events: none;
+}
+
+.current-card.snow .snow-layer {
+  display: block;
+}
+
+.snowflake {
+  position: absolute;
+  top: -12px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 0 5px rgba(120, 165, 205, 0.55);
+  animation: snow-fall linear infinite;
+  will-change: transform;
+}
+
+body.night .snowflake {
+  background: rgba(235, 246, 255, 0.92);
+}
+
+@keyframes snow-fall {
+  from { transform: translate3d(0, -16px, 0); }
+  to { transform: translate3d(28px, 390px, 0); }
+}
+
+/* --- Fog: two translucent bands drifting very slowly --- */
+.fog-band {
+  position: absolute;
+  left: -20%;
+  width: 140%;
+  height: 54px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.72), transparent);
+  filter: blur(10px);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.current-card.fog .fog-band {
+  opacity: 1;
+  animation: fog-drift 18s ease-in-out infinite alternate;
+}
+
+.fog-band-1 { top: 34%; }
+.fog-band-2 { top: 58%; animation-delay: -8s; }
+
+body.night .fog-band {
+  background: linear-gradient(90deg, transparent, rgba(190,205,220,0.34), transparent);
+}
+
+@keyframes fog-drift {
+  from { transform: translateX(-4%); }
+  to { transform: translateX(4%); }
+}
+
+/* --- Thunderstorm: one occasional soft glow, never rapid flashing --- */
+.storm-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 78% 12%, rgba(255,244,170,0.62), transparent 34%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.current-card.thunderstorm .storm-glow {
+  animation: storm-glow 7s ease-in-out infinite;
+}
+
+@keyframes storm-glow {
+  0%, 82%, 100% { opacity: 0; }
+  88%, 94% { opacity: 0.55; }
+}
+
+/* ---------- Loading skeleton and empty state ---------- */
+.current-card,
+.hourly-card,
+.condition-card,
+.forecast-card {
+  position: relative;
+}
+
+body.is-loading .current-card::after,
+body.is-loading .hourly-card::after,
+body.is-loading .condition-card::after,
+body.is-loading .forecast-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  background: linear-gradient(100deg, transparent 20%, rgba(255,255,255,0.48) 48%, transparent 76%);
+  background-size: 220% 100%;
+  animation: skeleton-shimmer 1.25s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes skeleton-shimmer {
+  from { background-position: 120% 0; }
+  to { background-position: -120% 0; }
+}
+
+.skeleton-card {
+  min-height: 104px;
+  color: transparent;
+}
+
+.empty-card {
+  flex: 1 0 180px;
+  background: var(--card-bg);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 22px 16px;
+  text-align: center;
+  color: var(--text-soft);
+}
+
+.conditions-grid .empty-card {
+  grid-column: 1 / -1;
+}
+
+/* Cards gently fade in after a successful live load */
+@keyframes card-fade-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+body.just-loaded .current-card,
+body.just-loaded .hourly-card,
+body.just-loaded .condition-card,
+body.just-loaded .forecast-card {
+  animation: card-fade-in 0.55s ease both;
+}
+
+/* ---------- Hourly strip (Week 2) ---------- */
+.hourly h2,
+.conditions h2,
+.forecast h2 {
+  margin: 0 0 12px;
+  font-size: 1.25rem;
+}
+
+/* Side scroll with snap: cards settle neatly into place.
+   The curve and the cards share this one scrolling box,
+   so they always move together. Only this box scrolls
+   sideways, never the whole page. */
+.hourly-scroll {
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  padding-bottom: 8px;
+}
+
+.hourly-inner {
+  position: relative; /* card positions are measured from here */
+  width: max-content; /* as wide as the 24 cards, no wider */
+}
+
+.hourly-row {
+  display: flex;
+  gap: 12px;
+}
+
+/* Temperature curve above the hourly cards (drawn by script.js) */
+.hourly-curve {
+  min-height: 72px; /* keeps the layout steady while loading */
+}
+
+.curve-svg {
+  display: block;
+}
+
+.curve-line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.curve-area {
+  fill: var(--accent);
+  opacity: 0.14;
+}
+
+.curve-dot {
+  fill: var(--card-bg);
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.curve-dot-now {
+  fill: var(--accent);
+}
+
+.curve-label {
+  fill: var(--text-soft);
+  font-size: 11px;
+  font-weight: 600;
+  text-anchor: middle;
+}
+
+.curve-label-now {
+  fill: var(--accent);
+  font-weight: 800;
+}
+
+/* All 24 hourly cards share this one class */
+.hourly-card {
+  flex: 0 0 76px;
+  scroll-snap-align: start;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 12px 6px;
+  text-align: center;
+  transition: background 0.6s ease, border-color 0.6s ease;
+}
+
+/* The first card is the current hour, so it stands out */
+.hourly-card.hourly-now {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+.hourly-time {
+  margin: 0;
+  font-weight: 600;
+  font-size: 0.85rem;
+  color: var(--text-soft);
+}
+
+.hourly-now .hourly-time {
+  color: inherit;
+  opacity: 0.85;
+}
+
+.hourly-icon {
+  margin: 6px 0;
+  font-size: 1.4rem;
+}
+
+.hourly-temp {
+  margin: 0;
+  font-weight: 700;
+}
+
+/* ---------- Conditions grid (Week 2) ---------- */
+/* auto-fit: as many columns as fit, down to small phones */
+.conditions-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 12px;
+}
+
+/* All 6 condition cards share this one class */
+.condition-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 14px 12px;
+  transition: background 0.6s ease, border-color 0.6s ease;
+}
+
+.condition-label {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-soft);
+}
+
+.condition-value {
+  margin: 4px 0 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  white-space: nowrap; /* "4 · Moderate" stays on one line */
+}
+
+/* Sunrise-sunset arc card: wide card under the grid.
+   script.js draws the SVG and places the sun/moon dot. */
+.sun-arc-card {
+  grid-column: 1 / -1;
+  text-align: center;
+}
+
+.sun-arc-card .condition-label {
+  text-align: left;
+}
+
+.sun-arc {
+  width: 100%;
+  max-width: 440px;
+  height: auto;
+}
+
+.arc-track {
+  fill: none;
+  stroke: var(--border);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.arc-progress {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.arc-horizon {
+  stroke: var(--border);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.arc-sun {
+  fill: #ffb52e;
+  stroke: #f2994a;
+  stroke-width: 2;
+}
+
+.arc-ray {
+  stroke: #f6c453;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.arc-moon {
+  fill: #b9cdf2;
+}
+
+.arc-times {
+  display: flex;
+  justify-content: space-between;
+  max-width: 440px;
+  margin: 2px auto 0;
+  font-weight: 700;
+  color: var(--text-soft);
+}
+
+/* ---------- Forecast row ---------- */
+
+.forecast-row {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto; /* small screens: scroll sideways instead of squashing */
+  padding-bottom: 8px;
+}
+
+/* All 7 forecast cards share this one class */
+.forecast-card {
+  flex: 1 0 104px; /* grow to fill wide screens, never shrink below 104px */
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 16px 8px;
+  text-align: center;
+  transition: background 0.6s ease, border-color 0.6s ease;
+}
+
+.forecast-day {
+  margin: 0;
+  font-weight: 600;
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-soft);
+}
+
+.forecast-icon {
+  margin: 8px 0;
+  font-size: 1.75rem;
+}
+
+.forecast-temps {
+  margin: 0;
+}
+
+.forecast-max {
+  font-weight: 700;
+}
+
+.forecast-min {
+  color: var(--text-soft);
+}
+
+/* Range bar: the track is the whole week's temperature span,
+   the coloured bar is where this day sits inside it.
+   script.js sets the bar's left and width. */
+.range-track {
+  position: relative;
+  height: 6px;
+  margin: 12px 4px 4px;
+  border-radius: 999px;
+  background: var(--border);
+}
+
+.range-bar {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #3a7bd5, #7fc8a9, #f6c453, #f2994a);
+}
+
+/* ---------- Footer ---------- */
+.page-footer {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 16px 24px;
+  color: var(--text-soft);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.page-footer p {
+  margin: 4px 0;
+}
+
+.page-footer a {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* Small phones: input gets its own row, buttons share the next */
+@media (max-width: 600px) {
+  .search-row input {
+    flex-basis: 100%;
+  }
+
+  .search-row button {
+    flex: 1;
+  }
+}
+
+/* ---------- Respect users who prefer less motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  /* Same specificity as the animation rules above, so this wins */
+  .current-card.sunny .sun,
+  .current-card.partly-cloudy .sun,
+  .current-card.clear-night .sun,
+  .current-card.cloudy .cloud,
+  .current-card.partly-cloudy .cloud,
+  .current-card.fog .cloud,
+  .current-card.thunderstorm .cloud,
+  .current-card.fog .fog-band,
+  .current-card.thunderstorm .storm-glow,
+  body.just-loaded .current-card,
+  body.just-loaded .hourly-card,
+  body.just-loaded .condition-card,
+  body.just-loaded .forecast-card {
+    animation: none;
+  }
+
+  /* No falling rain/snow or shimmer for people who prefer less motion */
+  .current-card.rain .rain-layer,
+  .current-card.thunderstorm .rain-layer,
+  .current-card.snow .snow-layer {
+    display: none;
+  }
+
+  body.is-loading .current-card::after,
+  body.is-loading .hourly-card::after,
+  body.is-loading .condition-card::after,
+  body.is-loading .forecast-card::after {
+    animation: none;
+    background: rgba(255, 255, 255, 0.18);
+  }
+
+  body, button, .search-row input, .current-card,
+  .hourly-card, .condition-card, .forecast-card {
+    transition: none;
+  }
+
+  /* The curve, range bars and sun arc never animate */
+  .curve-line, .curve-area, .range-bar,
+  .arc-progress, .arc-sun, .arc-moon {
+    transition: none;
+    animation: none;
+  }
+
+  /* Button animations off: no lift, press, flip, rotate or
+     pulse. The spinner stays visible but stands still, so
+     the loading state is still clear. */
+  button {
+    transition: none;
+  }
+
+  button:hover:not(:disabled),
+  button:active:not(:disabled) {
+    transform: none;
+  }
+
+  .btn-icon.spin-once,
+  .btn-label.flip,
+  .retry-button:hover .retry-icon,
+  #location-button.is-locating .btn-icon,
+  .btn-spinner {
+    animation: none;
+  }
+}
+
+/* ==========================================================
+   Week 4 — final release additions.
+   Saved cities, share, summary, today chart, toast, motion.
+   One spacing scale (8px steps), one radius, one shadow.
+   Only transform and opacity animate, with the calm easing
+   cubic-bezier(0.22, 1, 0.36, 1).
+   ========================================================== */
+
+:root {
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 32px;
+  --ease-calm: cubic-bezier(0.22, 1, 0.36, 1);
+  --shadow-soft: 0 14px 34px rgba(28, 43, 58, 0.16);
+}
+
+/* Skip link: hidden until a keyboard user tabs to it */
+.skip-link {
+  position: absolute;
+  left: 16px;
+  top: -64px;
+  z-index: 20;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-weight: 700;
+  padding: 12px 16px;
+  border-radius: 0 0 var(--radius) var(--radius);
+  transition: top 0.2s var(--ease-calm);
+}
+.skip-link:focus {
+  top: 0;
+}
+
+/* Screen-reader-only text (the toast live region) */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Comfortable touch targets everywhere */
+button,
+.search-row input {
+  min-height: 44px;
+}
+
+/* ---------- Page-load stagger (under 1 second total) ---------- */
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.rise { animation: rise-in 0.55s var(--ease-calm) both; }
+.rise-1 { animation-delay: 0s; }
+.rise-2 { animation-delay: 0.08s; }
+.rise-3 { animation-delay: 0.16s; }
+.rise-4 { animation-delay: 0.24s; }
+
+/* City change: old content fades, new content rises in */
+main.city-changing .current-card,
+main.city-changing .hourly,
+main.city-changing .today-chart-section,
+main.city-changing .conditions,
+main.city-changing .forecast {
+  opacity: 0.25;
+  transform: translateY(6px);
+}
+.current-card, .hourly, .today-chart-section, .conditions, .forecast {
+  transition: opacity 0.35s var(--ease-calm), transform 0.35s var(--ease-calm);
+}
+
+/* Sections below the fold fade in once on scroll.
+   If JavaScript observation is unsupported the class is
+   never added, so sections simply stay visible. */
+.reveal-hidden {
+  opacity: 0;
+  transform: translateY(16px);
+}
+.reveal {
+  transition: opacity 0.6s var(--ease-calm), transform 0.6s var(--ease-calm);
+}
+
+/* Cards lift a little on hover (hover screens only) */
+@media (hover: hover) {
+  .hourly-card:hover,
+  .condition-card:hover,
+  .forecast-card:hover,
+  .today-chart-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-soft);
+  }
+}
+.hourly-card, .condition-card, .forecast-card, .today-chart-card {
+  transition: background 0.6s ease, border-color 0.6s ease,
+    transform 0.3s var(--ease-calm), box-shadow 0.3s var(--ease-calm);
+}
+
+/* ---------- Saved cities ---------- */
+.saved h2,
+.today-chart-section h2 {
+  margin: 0 0 12px;
+  font-size: 1.25rem;
+}
+
+.saved-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+/* One chip = a wrapper holding two sibling buttons:
+   the city button and its own remove button. */
+.saved-chip {
+  display: inline-flex;
+  align-items: stretch;
+  max-width: 100%;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  transition: background 0.6s ease, border-color 0.6s ease,
+    transform 0.3s var(--ease-calm), opacity 0.3s var(--ease-calm);
+}
+
+.saved-chip .chip-city {
+  border: 0;
+  border-radius: 999px 0 0 999px;
+  background: transparent;
+  font-weight: 600;
+  padding: 8px 6px 8px 16px;
+  max-width: 220px;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.saved-chip .chip-remove {
+  border: 0;
+  border-radius: 0 999px 999px 0;
+  background: transparent;
+  color: var(--text-soft);
+  font-weight: 700;
+  padding: 8px 14px 8px 8px;
+  min-width: 44px;
+}
+
+.saved-chip .chip-city:hover,
+.saved-chip .chip-remove:hover {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+/* The city currently on screen */
+.saved-chip.is-current {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.saved-chip.is-current .chip-city,
+.saved-chip.is-current .chip-remove {
+  color: var(--accent-text);
+}
+
+/* New chip slides in; removed chip shrinks away */
+@keyframes chip-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.94); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.saved-chip.chip-new { animation: chip-in 0.4s var(--ease-calm) both; }
+.saved-chip.chip-leaving {
+  opacity: 0;
+  transform: scale(0.9);
+}
+
+.saved-empty {
+  margin: 0;
+  color: var(--text-soft);
+}
+.saved-empty[hidden] { display: none; }
+
+/* ---------- Save + share buttons beside the city name ---------- */
+.city-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+}
+
+.save-button,
+.share-button {
+  font-weight: 600;
+  padding: 8px 14px;
+}
+
+.save-star {
+  display: inline-block;
+  font-size: 1.1rem;
+  line-height: 1;
+  color: var(--text-soft);
+}
+.save-button[aria-pressed="true"] .save-star { color: #f2994a; }
+
+/* The star pops when a city is saved */
+@keyframes star-pop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.55) rotate(18deg); }
+  100% { transform: scale(1); }
+}
+.save-star.pop { animation: star-pop 0.45s var(--ease-calm); }
+
+/* ---------- Daily summary + offline label ---------- */
+.daily-summary {
+  min-height: 1.5em;
+  margin: 8px auto 0;
+  max-width: 520px;
+  font-weight: 600;
+}
+
+.offline-label {
+  display: inline-block;
+  margin: 10px 0 0;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+.offline-label[hidden] { display: none; }
+
+/* ---------- Today chart (24 CSS bars, no scrolling) ---------- */
+.today-chart-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: var(--space-2);
+}
+
+.today-readout {
+  min-height: 1.5em;
+  margin: 0 0 var(--space-1);
+  color: var(--text-soft);
+  font-weight: 600;
+}
+
+/* The plot area. Bars are positioned by script.js with
+   percentages, so negative temperatures sit below the
+   zero line and everything fits the card width. */
+.today-chart {
+  position: relative;
+  height: 168px;
+}
+
+.today-zero-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 2px dashed var(--border);
+}
+
+/* Each bar is a full-height button (a big touch target);
+   the coloured fill inside it shows the temperature. */
+.today-bar {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  min-height: 44px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  padding: 0;
+}
+.today-bar-fill {
+  position: absolute;
+  left: 15%;
+  width: 70%;
+  border-radius: 6px 6px 2px 2px;
+  background: linear-gradient(180deg, #f6c453, #f2994a);
+  transform-origin: bottom;
+  pointer-events: none;
+}
+.today-bar.is-cold .today-bar-fill {
+  background: linear-gradient(180deg, #7fc8e8, #3a7bd5);
+  border-radius: 2px 2px 6px 6px;
+  transform-origin: top;
+}
+.today-bar.is-current .today-bar-fill {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+}
+.today-bar.is-warmest .today-bar-fill { background: linear-gradient(180deg, #ff9a5a, #e85d3d); }
+.today-bar.is-coldest .today-bar-fill { background: linear-gradient(180deg, #5ab0e8, #2563a8); }
+.today-bar:hover .today-bar-fill,
+.today-bar:focus-visible .today-bar-fill {
+  filter: brightness(1.12);
+}
+
+/* Bars grow from the baseline the first time they appear */
+@keyframes bar-grow {
+  from { transform: scaleY(0); }
+  to   { transform: scaleY(1); }
+}
+.today-chart.chart-grow .today-bar-fill {
+  animation: bar-grow 0.7s var(--ease-calm) both;
+}
+
+.today-labels {
+  position: relative;
+  height: 1.4em;
+  margin-top: 6px;
+  color: var(--text-soft);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.today-labels span {
+  position: absolute;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+/* ---------- Toast (Undo / link copied) ---------- */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(100vw - 32px);
+  background: var(--text);
+  color: var(--bg);
+  font-weight: 600;
+  padding: 10px 10px 10px 18px;
+  border-radius: 999px;
+  box-shadow: var(--shadow-soft);
+  animation: toast-in 0.35s var(--ease-calm) both;
+}
+.toast[hidden] { display: none; }
+.toast button {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+  font-weight: 700;
+}
+.toast button[hidden] { display: none; }
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translate(-50%, 16px); }
+  to   { opacity: 1; transform: translate(-50%, 0); }
+}
+
+/* ---------- Phones: 7-day forecast becomes a vertical list ---------- */
+@media (max-width: 600px) {
+  .forecast-row {
+    flex-direction: column;
+    overflow-x: visible;
+  }
+  .forecast-card {
+    flex: none;
+    display: grid;
+    grid-template-columns: 52px 40px 1fr;
+    align-items: center;
+    gap: 4px 12px;
+    text-align: left;
+    padding: 12px 16px;
+  }
+  .forecast-icon { margin: 0; text-align: center; }
+  .forecast-temps { text-align: right; }
+  .forecast-card .range-track {
+    grid-column: 1 / -1;
+    margin: 6px 0 2px;
+  }
+  .current-temp { font-size: 3.25rem; }
+  .today-chart { height: 140px; }
+}
+
+/* ---------- Reduced motion: Week 4 additions ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .rise,
+  .saved-chip.chip-new,
+  .save-star.pop,
+  .toast,
+  .today-chart.chart-grow .today-bar-fill {
+    animation: none;
+  }
+  .reveal-hidden {
+    opacity: 1;
+    transform: none;
+  }
+  .current-card, .hourly, .today-chart-section, .conditions, .forecast,
+  .reveal, .saved-chip, .skip-link,
+  .hourly-card, .condition-card, .forecast-card, .today-chart-card {
+    transition: none;
+  }
+  .hourly-card:hover,
+  .condition-card:hover,
+  .forecast-card:hover,
+  .today-chart-card:hover {
+    transform: none;
+  }
+}
+
+/* Week 4 polish from screenshot review */
+.status-row { min-height: 28px; }
+.search-message { margin-top: 4px; }
+.retry-button { margin-top: 4px; }
+.search-row button { white-space: nowrap; min-width: 0; }
+@media (min-width: 601px) {
+  .conditions-grid { grid-template-columns: repeat(4, 1fr); }
+}
+@media (max-width: 600px) {
+  .conditions-grid { grid-template-columns: repeat(2, 1fr); }
+  .search-row button { font-size: 0.95rem; padding-left: 10px; padding-right: 10px; }
+}

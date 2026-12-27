@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WeatherNow — Live Weather Dashboard</title>
+  <meta name="description" content="WeatherNow shows live weather for any city: current conditions, hourly and 7-day forecasts, saved cities and offline support. Built with HTML, CSS and vanilla JavaScript using Open-Meteo data.">
+  <meta name="theme-color" content="#2f7fc4">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+</head>
+<!-- JavaScript swaps the mood class to match the real weather. -->
+<body class="mood-sunny is-loading">
+
+  <a class="skip-link" href="#main">Skip to weather</a>
+
+  <!-- Page header: title on the left, the two toggle buttons on the right -->
+  <header class="page-header rise rise-1">
+    <h1>🌤️ WeatherNow</h1>
+
+    <div class="toggles">
+      <!-- Day / night theme toggle -->
+      <button id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to night theme"><span class="btn-icon" id="theme-icon" aria-hidden="true">🌙</span> <span id="theme-label">Night</span></button>
+
+      <!-- Celsius / Fahrenheit toggle -->
+      <button id="unit-toggle" type="button" aria-pressed="false" aria-label="Show temperatures in Fahrenheit"><span class="btn-label" id="unit-label">°F</span></button>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <!-- Search form: label, text input, Search and location buttons -->
+    <form id="search-form" class="search-form rise rise-2">
+      <label for="city-input">Search for a city</label>
+      <div class="search-row">
+        <input id="city-input" type="text" placeholder="Try Lahore, London or Tokyo" autocomplete="off">
+        <button id="search-button" type="submit" disabled>Search<span class="btn-spinner" aria-hidden="true"></span></button>
+        <button id="location-button" type="button"><span class="btn-icon" id="location-icon" aria-hidden="true">📍</span> Use my location</button>
+      </div>
+      <!-- Loading, empty, not-found and error messages appear here -->
+      <div class="status-row">
+        <p id="search-message" class="search-message" aria-live="polite">Checking the sky over Lahore…</p>
+        <button id="retry-button" class="retry-button" type="button" hidden><span class="btn-icon retry-icon" aria-hidden="true">↻</span> Retry</button>
+      </div>
+    </form>
+
+    <!-- Saved cities: chips are built by script.js.
+         Each chip is a real button, with its own separate
+         remove button beside it. -->
+    <section class="saved rise rise-3" aria-labelledby="saved-heading">
+      <h2 id="saved-heading">Saved Cities</h2>
+      <div id="saved-chips" class="saved-chips"></div>
+      <p id="saved-empty" class="saved-empty">Save a city and it will wait for you here.</p>
+    </section>
+
+    <!-- Large current-weather card. JavaScript changes its
+         condition class to switch the sky animation. -->
+    <section id="current-card" class="current-card sunny rise rise-4" aria-live="polite" aria-label="Current weather">
+
+      <!-- Animated sky layer -->
+      <div class="sky" aria-hidden="true">
+        <div class="sun"></div>
+        <div class="cloud cloud-1"></div>
+        <div class="cloud cloud-2"></div>
+        <div class="cloud cloud-3"></div>
+        <div class="fog-band fog-band-1"></div>
+        <div class="fog-band fog-band-2"></div>
+        <div class="storm-glow"></div>
+        <!-- Rain and snow layers are filled by script.js only
+             when the real condition needs them. -->
+        <div class="rain-layer" id="rain-layer"></div>
+        <div class="snow-layer" id="snow-layer"></div>
+      </div>
+
+      <!-- Weather details filled from the live API response -->
+      <div class="current-details">
+        <div class="city-row">
+          <h2 id="current-city" class="current-city">Lahore</h2>
+          <button id="save-button" class="save-button" type="button" aria-pressed="false" aria-label="Save this city">
+            <span id="save-star" class="save-star" aria-hidden="true">☆</span>
+            <span id="save-label">Save city</span>
+          </button>
+          <button id="share-button" class="share-button" type="button" aria-label="Copy a share link for this city">
+            <span aria-hidden="true">🔗</span> Share
+          </button>
+        </div>
+        <p id="current-country" class="current-country"></p>
+        <p class="current-main">
+          <span id="current-icon" class="current-icon" aria-hidden="true">🌤️</span>
+          <span id="current-temp" class="current-temp">--°C</span>
+        </p>
+        <p id="current-condition" class="current-condition">Loading live weather…</p>
+        <p id="daily-summary" class="daily-summary"></p>
+        <p class="current-meta">
+          <span>💨 Wind: <strong id="current-wind">-- km/h</strong></span>
+          <span>💧 Humidity: <strong id="current-humidity">--%</strong></span>
+        </p>
+        <p id="updated-at" class="updated-at"></p>
+        <p id="offline-label" class="offline-label" hidden></p>
+      </div>
+    </section>
+
+    <!-- Hourly strip: JavaScript builds the temperature curve
+         and all 24 hourly cards. Both sit in one scrolling
+         box, so the curve scrolls together with the cards. -->
+    <section class="hourly reveal" aria-labelledby="hourly-heading">
+      <h2 id="hourly-heading">Hourly Forecast</h2>
+      <div class="hourly-scroll">
+        <div class="hourly-inner">
+          <div id="hourly-curve" class="hourly-curve" aria-hidden="true"></div>
+          <div id="hourly-row" class="hourly-row"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Today chart: 24 CSS bars, one per hour of today.
+         JavaScript builds the bars; all fit without scrolling. -->
+    <section class="today-chart-section reveal" aria-labelledby="today-heading">
+      <h2 id="today-heading">Today, Hour by Hour</h2>
+      <div class="today-chart-card">
+        <p id="today-readout" class="today-readout" aria-live="polite">Tap or focus a bar to read its temperature.</p>
+        <div id="today-chart" class="today-chart" role="group" aria-label="Hourly temperature bars for today"></div>
+        <div id="today-labels" class="today-labels" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- Conditions grid: JavaScript builds the condition cards -->
+    <section class="conditions reveal" aria-labelledby="conditions-heading">
+      <h2 id="conditions-heading">Conditions</h2>
+      <div id="conditions-grid" class="conditions-grid"></div>
+    </section>
+
+    <!-- 7-day forecast: JavaScript builds all 7 forecast cards.
+         On phones this becomes a vertical list. -->
+    <section class="forecast reveal" aria-labelledby="forecast-heading">
+      <h2 id="forecast-heading">7-Day Forecast</h2>
+      <div id="forecast-row" class="forecast-row"></div>
+    </section>
+
+  </main>
+
+  <footer class="page-footer">
+    <p>WeatherNow · SkillMe Week 4 · Live weather from Open-Meteo.</p>
+    <p><a href="https://open-meteo.com/" target="_blank" rel="noopener">Weather data by Open-Meteo.com</a></p>
+  </footer>
+
+  <!-- Small toast for messages like "Link copied" and Undo.
+       JavaScript fills the text and shows/hides it. -->
+  <div id="toast" class="toast" hidden>
+    <span id="toast-text"></span>
+    <button id="toast-undo" type="button" hidden>Undo</button>
+  </div>
+  <p id="toast-live" class="visually-hidden" aria-live="polite"></p>
+
+  <script src="script.js"></script>
+</body>
+</html>
