@@ -87,7 +87,7 @@ function getCondition(code, isDay) {
     return { label: "Rain", emoji: "🌧️", mood: "rain" };
   }
   if ((code >= 71 && code <= 77) || code === 85 || code === 86) {
-    return { label: "Snow", emoji: "🌨️", mood: "snow" };
+    return { label: "Snow", emoji: "", mood: "snow" } // icon is SVG, see below;
   }
   if (code >= 95 && code <= 99) {
     return { label: "Thunderstorm", emoji: "⛈️", mood: "thunderstorm" };
@@ -106,10 +106,29 @@ function getWeatherEmoji(condition) {
     "cloudy": "☁️",
     "fog": "🌫️",
     "rain": "🌧️",
-    "snow": "🌨️",
+    "snow": "", // icon is SVG, see below
     "thunderstorm": "⛈️"
   };
   return emojis[condition] || "🌤️";
+}
+
+// The snow emoji shows as a white box on some systems, so
+// snow uses a small inline SVG snowflake instead. It is a
+// fixed string (never API/user text), sized like an emoji.
+const SNOW_ICON_SVG =
+  '<svg class="snow-icon" viewBox="0 0 24 24" fill="none" ' +
+  'stroke="currentColor" stroke-width="2" stroke-linecap="round" ' +
+  'aria-hidden="true" focusable="false">' +
+  '<path d="M12 2v20M3.3 7l17.4 10M20.7 7L3.3 17"/>' +
+  '<path d="M12 2l-2.5 2.5M12 2l2.5 2.5M12 22l-2.5-2.5M12 22l2.5-2.5"/>' +
+  "</svg>";
+
+// Icon markup for a condition: SVG for snow, emoji otherwise.
+// Only fixed internal strings are returned, so this is safe
+// to place with innerHTML; API/user text never goes here.
+function conditionIconHtml(condition) {
+  if (condition === "snow") return SNOW_ICON_SVG;
+  return getWeatherEmoji(condition);
 }
 
 // Convert Celsius to Fahrenheit, rounded to a whole number.
@@ -403,7 +422,11 @@ function renderCurrent(data, animateTemp) {
   // API and user text always go in with textContent.
   cityName.textContent = now.city;
   countryName.textContent = now.country;
-  currentIcon.textContent = now.emoji || getWeatherEmoji(now.condition);
+  if (now.condition === "snow") {
+    currentIcon.innerHTML = SNOW_ICON_SVG;
+  } else {
+    currentIcon.textContent = getWeatherEmoji(now.condition);
+  }
   currentCondition.textContent = now.conditionLabel;
   currentWind.textContent = now.wind + " km/h";
   currentHumidity.textContent = now.humidity + "%";
@@ -451,7 +474,7 @@ function renderHourly(hours) {
     return `
       <article class="hourly-card${nowClass}">
         <p class="hourly-time">${timeLabel}</p>
-        <p class="hourly-icon" aria-hidden="true">${hour.emoji || getWeatherEmoji(hour.condition)}</p>
+        <p class="hourly-icon" aria-hidden="true">${conditionIconHtml(hour.condition)}</p>
         <p class="hourly-temp">${formatTemp(hour.temp)}</p>
       </article>`;
   }).join("");
@@ -545,7 +568,7 @@ function renderForecast(days) {
     return `
       <article class="forecast-card">
         <p class="forecast-day">${dayName}</p>
-        <p class="forecast-icon" aria-hidden="true">${day.emoji || getWeatherEmoji(day.condition)}</p>
+        <p class="forecast-icon" aria-hidden="true">${conditionIconHtml(day.condition)}</p>
         <p class="forecast-temps">
           <span class="forecast-max">${formatTemp(day.max)}</span>
           <span class="forecast-min">${formatTemp(day.min)}</span>
@@ -932,6 +955,9 @@ function restartAnimation(element, className) {
 
 // ---------- Day / night theme toggle ----------
 function applyTheme(isNight, animate) {
+  // Keep <html> (set before paint by the head script) and
+  // <body> in sync, so the toggle never fights the flash fix.
+  document.documentElement.classList.toggle("night", isNight);
   document.body.classList.toggle("night", isNight);
   themeIcon.textContent = isNight ? "☀️" : "🌙";
   themeLabel.textContent = isNight ? "Day" : "Night";
@@ -944,7 +970,8 @@ function applyTheme(isNight, animate) {
 }
 
 themeToggle.addEventListener("click", function () {
-  const isNight = !document.body.classList.contains("night");
+  const isNight = !(document.body.classList.contains("night") ||
+    document.documentElement.classList.contains("night"));
   applyTheme(isNight, true);
   storageSet(KEYS.theme, isNight ? "night" : "day");
 });
@@ -1278,23 +1305,35 @@ function buildDailySummary(data) {
   const now = data.current;
   const today = data.daily[0] || {};
   const chance = now.precipChance;
+  // Night in the city's timezone: never mention sunshine
+  // after sunset. isDay comes from the API (1 day, 0 night);
+  // older cached data falls back to sunrise/sunset times.
+  const isNight = now.isDay === 0 ||
+    (now.isDay == null && now.nowTime && now.sunsetTime &&
+     now.sunriseTime &&
+     (now.nowTime >= now.sunsetTime || now.nowTime < now.sunriseTime));
+  const when = isNight ? "tonight" : "today";
   let line;
 
   if (now.condition === "thunderstorm") {
-    line = "Thunderstorms today — stay indoors when it rumbles.";
+    line = "Thunderstorms " + when + " — stay indoors when it rumbles.";
   } else if (now.condition === "snow") {
-    line = "Snow today — dress warm and take care on the roads.";
+    line = "Snow " + when + " — dress warm and take care on the roads.";
   } else if (now.condition === "rain" ||
              (typeof chance === "number" && chance >= 60)) {
-    line = "Rain likely today, carry an umbrella.";
+    line = "Rain likely " + when + ", carry an umbrella.";
   } else if (typeof chance === "number" && chance >= 30) {
-    line = "Some rain is possible today — keep an umbrella handy.";
+    line = "Some rain is possible " + when + " — keep an umbrella handy.";
   } else if (now.condition === "fog") {
-    line = "Foggy today — take it slow on the road.";
+    line = "Foggy " + when + " — take it slow on the road.";
   } else if (now.condition === "sunny" || now.condition === "clear-night") {
-    line = "A clear, dry day ahead — enjoy the sunshine.";
+    line = isNight
+      ? "A clear, dry night ahead — enjoy the calm."
+      : "A clear, dry day ahead — enjoy the sunshine.";
   } else {
-    line = "A calm day ahead, mostly dry.";
+    line = isNight
+      ? "A calm night ahead, mostly dry."
+      : "A calm day ahead, mostly dry.";
   }
 
   if (typeof today.max === "number" && today.max >= 35) {

@@ -9,10 +9,19 @@
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="manifest" href="manifest.webmanifest">
+  <script>
+    // Apply the saved theme before the page paints, so a
+    // night-mode refresh never flashes the day colours.
+    try {
+      if (window.localStorage.getItem("weathernow4.theme") === "night") {
+        document.documentElement.classList.add("night");
+      }
+    } catch (error) { /* storage unavailable: day theme */ }
+  </script>
   <link rel="stylesheet" href="style.css">
 </head>
 <!-- JavaScript swaps the mood class to match the real weather. -->
-<body class="mood-sunny is-loading">
+<body class="is-loading">
 
   <a class="skip-link" href="#main">Skip to weather</a>
 
@@ -57,7 +66,7 @@
 
     <!-- Large current-weather card. JavaScript changes its
          condition class to switch the sky animation. -->
-    <section id="current-card" class="current-card sunny rise rise-4" aria-live="polite" aria-label="Current weather">
+    <section id="current-card" class="current-card rise rise-4" aria-live="polite" aria-label="Current weather">
 
       <!-- Animated sky layer -->
       <div class="sky" aria-hidden="true">

@@ -20,7 +20,7 @@
 }
 
 /* ---------- Night theme: same variables, darker values ---------- */
-body.night {
+:is(body.night, html.night body) {
   --bg: #0e1a2b;
   --card-bg: #182a42;
   --text: #eaf2fa;
@@ -88,61 +88,125 @@ body.mood-clear-night {
 }
 
 /* Night moods: same idea, darker and softer */
-body.night.mood-sunny {
+:is(body.night, html.night body).mood-sunny {
   --bg: #241c10;
   --card-bg: #2e2417;
   --accent: #f0b45a;
   --accent-text: #241c10;
   --border: #4a3a22;
 }
-body.night.mood-cloudy {
+:is(body.night, html.night body).mood-cloudy {
   --bg: #141a21;
   --card-bg: #1e262f;
   --accent: #9db4c9;
   --accent-text: #141a21;
   --border: #33404e;
 }
-body.night.mood-rain {
+:is(body.night, html.night body).mood-rain {
   --bg: #0a1626;
   --card-bg: #12253d;
   --accent: #5aa9e6;
   --accent-text: #08131f;
   --border: #23405f;
 }
-body.night.mood-partly-cloudy {
+:is(body.night, html.night body).mood-partly-cloudy {
   --bg: #1c1d16;
   --card-bg: #292a20;
   --accent: #d8c56d;
   --accent-text: #1c1d16;
   --border: #45462f;
 }
-body.night.mood-fog {
+:is(body.night, html.night body).mood-fog {
   --bg: #151c1a;
   --card-bg: #202a27;
   --accent: #a9c4ba;
   --accent-text: #151c1a;
   --border: #35463f;
 }
-body.night.mood-snow {
+:is(body.night, html.night body).mood-snow {
   --bg: #101c2b;
   --card-bg: #1a2b40;
   --accent: #a8d2f2;
   --accent-text: #101c2b;
   --border: #2d4763;
 }
-body.night.mood-thunderstorm {
+:is(body.night, html.night body).mood-thunderstorm {
   --bg: #141527;
   --card-bg: #20223a;
   --accent: #b8baff;
   --accent-text: #141527;
   --border: #383b63;
 }
-body.night.mood-clear-night {
+:is(body.night, html.night body).mood-clear-night {
   --bg: #0b1324;
   --card-bg: #16223a;
   --accent: #b9cdf2;
   --accent-text: #0b1324;
   --border: #2a3d61;
+}
+
+/* ---------- Neutral colours while loading ----------
+   Before weather arrives (and during a search) the page
+   stays neutral grey-blue, day or night. The mood colour
+   fades in once data loads, so there is no sunny-cream
+   flash on refresh. */
+body.is-loading {
+  --bg: #dfe7ee;
+  --accent: #54677a;
+  --border: #cbd6e0;
+  --shadow: 0 8px 24px rgba(84, 103, 122, 0.14);
+}
+:is(body.night, html.night body).is-loading {
+  --bg: #101c2b;
+  --card-bg: #182a42;
+  --text: #eaf2fa;
+  --text-soft: #9db4c9;
+  --accent: #7fb6dd;
+  --accent-text: #101c2b;
+  --border: #2a415e;
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+body.is-loading .current-card {
+  background: linear-gradient(180deg, #e6edf3, var(--card-bg) 75%);
+}
+:is(body.night, html.night body).is-loading .current-card {
+  background: linear-gradient(180deg, #22344d, var(--card-bg) 75%);
+}
+
+/* ---------- Snow icon (inline SVG from script.js) ----------
+   Sized like the emoji it replaces; strokes use
+   currentColor, tinted blue here and paler at night. */
+.snow-icon {
+  width: 1em;
+  height: 1em;
+  display: inline-block;
+  vertical-align: -0.12em;
+  color: #4a90c4;
+}
+:is(body.night, html.night body) .snow-icon { color: #a8d2f2; }
+.hourly-card.hourly-now .snow-icon { color: inherit; }
+
+/* ---------- Themed horizontal scrollbars ----------
+   Thin, using the theme accent/border so day, night and
+   every mood match. Firefox uses scrollbar-color. */
+.hourly-scroll,
+.forecast-row {
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent) var(--border);
+}
+.hourly-scroll::-webkit-scrollbar,
+.forecast-row::-webkit-scrollbar {
+  height: 8px;
+}
+.hourly-scroll::-webkit-scrollbar-track,
+.forecast-row::-webkit-scrollbar-track {
+  background: var(--border);
+  border-radius: 999px;
+}
+.hourly-scroll::-webkit-scrollbar-thumb,
+.forecast-row::-webkit-scrollbar-thumb {
+  background: var(--accent);
+  border-radius: 999px;
 }
 
 /* ---------- Basic page setup ---------- */
@@ -390,14 +454,14 @@ button:disabled:hover {
 .current-card.snow { background: linear-gradient(180deg, #f4f9ff, var(--card-bg) 78%); }
 .current-card.clear-night { background: linear-gradient(180deg, #dbe5f5, var(--card-bg) 78%); }
 
-body.night .current-card.sunny,
-body.night .current-card.partly-cloudy,
-body.night .current-card.clear-night { background: linear-gradient(180deg, #2b3350, var(--card-bg) 75%); }
-body.night .current-card.cloudy,
-body.night .current-card.fog { background: linear-gradient(180deg, #22344d, var(--card-bg) 75%); }
-body.night .current-card.rain,
-body.night .current-card.thunderstorm,
-body.night .current-card.snow { background: linear-gradient(180deg, #1c3049, var(--card-bg) 75%); }
+:is(body.night, html.night body) .current-card.sunny,
+:is(body.night, html.night body) .current-card.partly-cloudy,
+:is(body.night, html.night body) .current-card.clear-night { background: linear-gradient(180deg, #2b3350, var(--card-bg) 75%); }
+:is(body.night, html.night body) .current-card.cloudy,
+:is(body.night, html.night body) .current-card.fog { background: linear-gradient(180deg, #22344d, var(--card-bg) 75%); }
+:is(body.night, html.night body) .current-card.rain,
+:is(body.night, html.night body) .current-card.thunderstorm,
+:is(body.night, html.night body) .current-card.snow { background: linear-gradient(180deg, #1c3049, var(--card-bg) 75%); }
 
 .current-details {
   position: relative; /* keeps the text above the animated sky */
@@ -498,8 +562,8 @@ body.night .current-card.snow { background: linear-gradient(180deg, #1c3049, var
 }
 
 /* At night, and for a clear night elsewhere, it becomes a calm moon */
-body.night .current-card.sunny .sun,
-body.night .current-card.partly-cloudy .sun,
+:is(body.night, html.night body) .current-card.sunny .sun,
+:is(body.night, html.night body) .current-card.partly-cloudy .sun,
 .current-card.clear-night .sun {
   background: radial-gradient(circle, #f4f7fb 0%, #c9d6e8 70%);
   box-shadow: 0 0 32px 12px rgba(201, 214, 232, 0.35);
@@ -542,7 +606,7 @@ body.night .current-card.partly-cloudy .sun,
   right: 14px;
 }
 
-body.night .cloud {
+:is(body.night, html.night body) .cloud {
   background: rgba(157, 180, 201, 0.35);
 }
 
@@ -590,7 +654,7 @@ body.night .cloud {
 }
 
 /* Night mode: lighter drops so they show on the dark card */
-body.night .drop {
+:is(body.night, html.night body) .drop {
   background: linear-gradient(180deg, rgba(190, 215, 240, 0), rgba(190, 215, 240, 0.9));
 }
 
@@ -623,7 +687,7 @@ body.night .drop {
   will-change: transform;
 }
 
-body.night .snowflake {
+:is(body.night, html.night body) .snowflake {
   background: rgba(235, 246, 255, 0.92);
 }
 
@@ -653,7 +717,7 @@ body.night .snowflake {
 .fog-band-1 { top: 34%; }
 .fog-band-2 { top: 58%; animation-delay: -8s; }
 
-body.night .fog-band {
+:is(body.night, html.night body) .fog-band {
   background: linear-gradient(90deg, transparent, rgba(190,205,220,0.34), transparent);
 }
 
